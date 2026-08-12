@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Wellora</title>
+<style>
+:root{--bg:#f3f8f3;--card:#fff;--text:#203126;--muted:#6d786f;--a:#709f76;--soft:#e2efe3;--line:#dce5dc;--shadow:0 5px 22px #0000000a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:17px 17px 8px;display:flex;justify-content:space-between;align-items:center}.logo{font-size:27px;font-weight:900}.tag{font-size:12px;color:var(--muted)}
+main{max-width:720px;margin:auto;padding:8px 15px 105px}.card{background:var(--card);border-radius:24px;padding:18px;margin:12px 0;box-shadow:var(--shadow)}
+h2,h3{margin:3px 0 10px}.muted{color:var(--muted)}button{border:0;border-radius:14px;padding:11px 14px;background:var(--a);color:#fff;font-weight:800}button.soft{background:var(--soft);color:var(--text)}button.danger{background:#f4dddd;color:#9b4d4d}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:var(--soft);border-radius:19px;padding:15px}.big{font-size:23px;font-weight:900}.progress{height:12px;background:#e9eeea;border-radius:99px;overflow:hidden}.bar{height:100%;background:var(--a);width:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:9px;margin:9px 0}.foodrow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+input,select{font:inherit;width:100%;padding:12px;border:1px solid var(--line);border-radius:13px;background:#fff;color:var(--text);margin:5px 0 9px}label{font-size:14px;display:block}
+.checkrow{display:flex;align-items:center;gap:12px;padding:10px 0}.checkrow input{width:21px;height:21px;margin:0;flex:0 0 auto}
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;background:#fff;display:flex;justify-content:space-around;padding:8px 3px 11px;box-shadow:0 -3px 18px #0001}nav button{background:none;color:var(--muted);padding:7px 3px;font-size:11px}nav button.active{color:var(--a)}
+.hidden{display:none}.pill{display:inline-block;background:var(--soft);padding:6px 9px;border-radius:99px;font-size:12px}.small{font-size:12px}.toast{display:none;position:fixed;z-index:20;top:14px;left:50%;transform:translateX(-50%);background:#203126;color:#fff;padding:11px 15px;border-radius:13px}
+.modal{display:none;position:fixed;z-index:10;inset:0;background:#0007;align-items:flex-end}.sheet{width:100%;max-width:720px;margin:auto;background:var(--card);border-radius:25px 25px 0 0;padding:20px;max-height:90vh;overflow:auto}
+body.dark{--bg:#151a16;--card:#202720;--text:#eef5ef;--muted:#aab5ac;--soft:#2d3c2f;--line:#3a453c}body.dark input,body.dark select{background:#202720;color:var(--text)}body.dark nav{background:#202720}
+</style><meta name="theme-color" content="#709f76"><link rel="manifest" href="manifest.json"><meta name="mobile-web-app-capable" content="yes"></head>
+<body>
+<header><div><div class="logo">Wellora 🌿</div><div class="tag" id="tag">Eat. Move. Hydrate. Thrive.</div></div><button class="soft" onclick="toggleLang()" id="lang">العربية</button></header>
+<main>
+<section id="home">
+<div class="card"><h2 id="welcome">Welcome to Wellora 👋</h2><p class="muted" id="sub">Build healthy habits, one day at a time.</p><div class="row"><span class="pill" id="status">Profile not set</span><button onclick="profile()" id="profileBtn">Profile</button></div></div>
+<div class="card" id="profileSummaryCard">
+<h3 id="profileSummaryTitle">✨ Your Wellora plan</h3>
+<p class="muted" id="profileSummary">Set up your profile to personalise your dashboard.</p>
+</div>
+<div class="grid"><div class="stat">🔥 <span id="cal">Calories</span><div class="big"><span id="todayCal">0</span> kcal</div><span class="small muted" id="target">Target not set</span></div><div class="stat">💧 <span id="wat">Water</span><div class="big"><span id="todayWater">0</span> L</div><span class="small muted" id="wtarget">0 / 2 L</span></div></div>
+<div class="card"><h3 id="calTitle">🔥 Today's calories</h3><div class="row"><b><span id="calUsed">0</span> kcal</b><span class="muted small" id="calLeft">Set your profile first</span></div><div class="progress"><div class="bar" id="calBar"></div></div></div>
+<div class="card"><h3 id="waterTitle">💧 Hydration</h3><div class="row"><b><span id="wUsed">0</span> / <span id="wGoal">2</span> L</b><button onclick="water(.25)">+250 ml</button></div><div class="progress"><div class="bar" id="wBar"></div></div></div>
+<div class="card"><h3 id="habTitle">🌱 Today's habits</h3>
+<div class="checkrow"><input type="checkbox" data-h="meals"><span id="h1">Have regular balanced meals</span></div>
+<div class="checkrow"><input type="checkbox" data-h="produce"><span id="h2">Include fruit or vegetables</span></div>
+<div class="checkrow"><input type="checkbox" data-h="move"><span id="h3">Move in a way you enjoy</span></div>
+<div class="checkrow"><input type="checkbox" data-h="sleep"><span id="h4">Make time for enough sleep</span></div></div>
+</section>
+
+<section id="food" class="hidden">
+<div class="card">
+<h2 id="foodTitle">🍎 Food tracker</h2>
+<p class="muted" id="foodNote">Track meals and calories as estimates, without chasing perfect numbers.</p>
+
+<div class="stat" style="margin-bottom:12px">
+  <div class="small muted" id="foodTotalLabel">Today's food total</div>
+  <div class="big"><span id="foodTotal">0</span> kcal</div>
+  <div class="small muted" id="foodTargetLine">Set your profile to see an estimated daily energy need.</div>
+</div>
+
+<h3 id="quickTitle">⚡ Quick add</h3>
+<select id="quickFood" onchange="pickFood()">
+<option value="">Choose a common food…</option>
+<option value="Apple|95|1 medium">Apple — ~95 kcal</option>
+<option value="Banana|105|1 medium">Banana — ~105 kcal</option>
+<option value="Egg|78|1 large">Egg — ~78 kcal</option>
+<option value="Plain yogurt|100|1 serving">Plain yogurt — ~100 kcal</option>
+<option value="Tuna|120|100 g">Tuna — ~120 kcal / 100 g</option>
+<option value="Bread|80|1 slice">Bread — ~80 kcal / slice</option>
+<option value="Tomato|22|1 medium">Tomato — ~22 kcal</option>
+<option value="Cucumber|16|100 g">Cucumber — ~16 kcal / 100 g</option>
+<option value="Carrot|25|1 medium">Carrot — ~25 kcal</option>
+<option value="Potato|130|1 medium">Potato — ~130 kcal</option>
+</select>
+
+<h3 id="customTitle">➕ Add food</h3>
+<label id="nameLab">Food / meal name
+<input id="fname" placeholder="e.g. Breakfast"></label>
+
+<div class="grid">
+<label id="portionLab">Portion
+<input id="portion" placeholder="e.g. 1 bowl"></label>
+<label id="kcalLab">Calories (per portion)
+<input id="fkcal" type="number" min="0" placeholder="e.g. 350"></label><label id="qtyLab">Quantity
+<input id="fqty" type="number" min="0.25" step="0.25" value="1"></label>
+</div>
+
+<select id="ftype">
+<option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option><option>Drink</option>
+</select>
+<button onclick="addFood()" id="addFood">Add to today</button>
+</div>
+
+<div class="card">
+<h3 id="mealSummaryTitle">🍽️ Today's meals</h3>
+<div id="mealSummary"></div>
+<div id="foodList"></div>
+</div>
+
+<div class="card">
+<h3 id="foodTipTitle">🌿 Wellora tip</h3>
+<p id="foodTip">Calories are estimates. A balanced meal can include protein, carbohydrates, healthy fats, vegetables or fruit, and enough food to feel satisfied.</p>
+</div>
+</section>
+
+<section id="waterSec" class="hidden"><div class="card"><h2 id="waterPage">💧 Water tracker</h2><div class="big"><span id="waterValue">0</span> L</div><p class="muted"><span id="waterGoalText">Daily goal</span>: <span id="waterGoalPage">2</span> L</p><div class="progress"><div class="bar" id="wBar2"></div></div><div class="row"><button onclick="water(.25)">+250 ml</button><button onclick="water(.5)">+500 ml</button><button class="danger" onclick="resetWater()" id="reset">Reset</button></div><label id="goalLab">Daily water goal (litres)<input id="goalInput" type="number" min=".5" max="5" step=".25" value="2" onchange="setGoal()"></label><label id="remLab">Reminder interval (minutes)<input id="interval" type="number" min="30" max="240" step="15" value="90"></label><button class="soft" onclick="notify()" id="notify">Enable notifications</button><p class="small muted" id="notifyNote">Phone/browser notification support varies. You can also use your phone's alarm/reminder app.</p></div></section>
+
+<section id="reminders" class="hidden">
+<div class="card">
+<h2 id="remTitle">🔔 Water reminders</h2>
+<p class="muted" id="remNote">Set a gentle reminder interval. Keep this page open for browser-based reminders.</p>
+<label id="remLab">Reminder interval (minutes)
+<input id="remMin" type="number" min="15" max="240" step="15" value="60"></label>
+<div class="row">
+<button onclick="startReminder()" id="startRem">Start reminders</button>
+<button class="soft" onclick="stopReminder()" id="stopRem">Stop</button>
+</div>
+<p class="small muted" id="remStatus">Reminders are off.</p>
+</div>
+<div class="card">
+<h3 id="remTipTitle">💧 Gentle reminder</h3>
+<p id="remTip">Sip water regularly according to your thirst, climate and activity. Your goal is a flexible guide, not a medical requirement.</p>
+</div>
+</section>
+<section id="activity" class="hidden"><div class="card"><h2 id="activityTitle">🏃 Activity</h2><p class="muted" id="activityNote">Choose movement you enjoy. Exercise is not punishment for eating.</p><select id="atype"><option>Walking</option><option>Pilates</option><option>Cycling</option><option>Dancing</option><option>Swimming</option><option>Other</option></select><input id="mins" type="number" min="1" placeholder="Minutes"><button onclick="addActivity()" id="addAct">Log activity</button><div id="actList"></div></div></section>
+
+<section id="progress" class="hidden"><div class="card"><h2 id="progressTitle">📊 Progress</h2><p id="progressText">Your progress includes habits, hydration, meals and movement — not just weight.</p><div class="grid"><div class="stat">🔥 Calories<div class="big" id="pCal">0</div></div><div class="stat">💧 Water<div class="big" id="pWater">0 L</div></div><div class="stat">🏃 Activity<div class="big" id="pAct">0 min</div></div><div class="stat">🌱 Habits<div class="big" id="pHab">0/4</div></div></div></div><div class="card">
+<h3 id="weekTitle">📅 This week's snapshot</h3>
+<p class="muted small" id="weekNote">A simple look at your habits — not a judgment.</p>
+<div id="weekStats"></div>
+</div>
+<div class="card"><h3 id="settingsTitle">⚙️ App settings</h3><button class="soft" onclick="dark()" id="darkBtn">Toggle dark mode</button><br><br><button class="danger" onclick="clearData()" id="clearBtn">Clear saved data</button></div></section>
+</main>
+<nav><button class="active" onclick="show('home',this)">🏠 <span data-en="Home" data-ar="الرئيسية">Home</span></button><button onclick="show('food',this)">🍎 <span data-en="Food" data-ar="الطعام">Food</span></button><button onclick="show('waterSec',this)">💧 <span data-en="Water" data-ar="الماء">Water</span></button><button onclick="show('activity',this)">🏃 <span data-en="Activity" data-ar="النشاط">Activity</span></button><button onclick="show('progress',this)">📊 <span data-en="Progress" data-ar="التقدم">Progress</span></button></nav>
+
+<div class="modal" id="modal"><div class="sheet"><div class="row"><h2 id="profileTitle">👤 Your profile</h2><button class="soft" onclick="closeProfile()">×</button></div><p class="muted" id="profileNote">These details provide an approximate estimate of daily energy needs. They are not a prescription for how much you must eat.</p><div class="grid"><label id="ageLab">Age<input id="age" type="number" min="18" max="120"></label><label id="sexLab">Sex<select id="sex"><option value="female">Female</option><option value="male">Male</option></select></label></div><div class="grid"><label id="heightLab">Height (cm)<input id="height" type="number"></label><label id="weightLab">Weight (kg)<input id="weight" type="number" step=".1"></label></div><label id="activityLab">Activity<select id="activityLevel"><option value="1.2">Mostly sedentary</option><option value="1.375">Lightly active</option><option value="1.55">Moderately active</option><option value="1.725">Very active</option></select></label><label id="goalSelectLab">Goal<select id="goal"><option value="maintain">Maintain energy needs</option><option value="habits">Healthy habits</option><option value="balanced">Balanced nutrition</option></select></label><button onclick="saveProfile()" id="saveProfile">Save profile</button></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+let s=JSON.parse(localStorage.getItem('welloraV4')||'null')||{water:0,goal:2,foods:[],activities:[],habits:{},profile:null,dark:false},ar=false;
+function save(){localStorage.setItem('welloraV4',JSON.stringify(s));render()}
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',1300)}
+function show(id,b){document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active')}
+function water(x){s.water=Math.min(10,Math.round((s.water+x)*100)/100);save();toast(ar?'تمت إضافة الماء 💧':'Water added 💧')}
+function resetWater(){s.water=0;save()}
+function setGoal(){s.goal=Math.max(.5,Math.min(5,Number($('goalInput').value)||2));save()}
+function pickFood(){let v=$('quickFood').value;if(!v)return;let [n,k,p]=v.split('|');$('fname').value=n;$('fkcal').value=k;$('portion').value=p;$('fqty').value='1'}
+function addFood(){let n=$('fname').value.trim(),base=Number($('fkcal').value)||0,q=Number($('fqty').value)||1,k=Math.round(base*q);if(!n)return; s.foods.push({n,k,p:(($('portion').value.trim()||'1 portion')+' × '+q),t:$('ftype').value});$('fname').value='';$('fkcal').value='';$('portion').value='';$('fqty').value='1';$('quickFood').value='';save()}
+function addActivity(){let m=Number($('mins').value);if(!m)return;s.activities.push({t:$('atype').value,m});$('mins').value='';save()}
+function profile(){let p=s.profile||{};['age','height','weight'].forEach(k=>$(k).value=p[k]||'');$('sex').value=p.sex||'female';$('activityLevel').value=p.act||'1.2';$('goal').value=p.goal||'maintain';$('modal').style.display='flex'}
+function closeProfile(){$('modal').style.display='none'}
+function saveProfile(){let age=+$('age').value,h=+$('height').value,w=+$('weight').value;if(!age||!h||!w){toast(ar?'أكملي البيانات أولاً':'Please complete your profile');return}s.profile={age,h,w,sex:$('sex').value,act:$('activityLevel').value,goal:$('goal').value};closeProfile();save()}
+function calc(){let p=s.profile;if(!p)return null;let b=10*p.w+6.25*p.h-5*p.age+(p.sex==='male'?5:-161),t=b*+p.act;return {t,target:t}}
+async function notify(){if(!('Notification'in window)){toast(ar?'الإشعارات غير مدعومة هنا':'Notifications are not supported here');return}let p=await Notification.requestPermission();toast(p==='granted'?(ar?'تم التفعيل 🔔':'Enabled 🔔'):(ar?'لم يتم التفعيل':'Not enabled'))}
+
+let reminderTimer=null;
+function startReminder(){
+  stopReminder();
+  let mins=Math.max(15,Math.min(240,Number($('remMin').value)||60));
+  $('remMin').value=mins;
+  let msg=()=>{toast(ar?'💧 وقت لشربة ماء':'💧 Time for some water');if('Notification'in window&&Notification.permission==='granted'){new Notification(ar?'تذكير ويلورا':'Wellora reminder',{body:ar?'وقت لشربة ماء 💧':'Time for some water 💧'})}};
+  reminderTimer=setInterval(msg,mins*60000);
+  $('remStatus').textContent=ar?'التذكيرات مفعّلة كل '+mins+' دقيقة.':'Reminders are on every '+mins+' minutes.';
+  if('Notification'in window&&Notification.permission==='default') Notification.requestPermission();
+  toast(ar?'تم تشغيل التذكيرات 🔔':'Reminders started 🔔');
+}
+function stopReminder(){
+  if(reminderTimer){clearInterval(reminderTimer);reminderTimer=null;}
+  if($('remStatus')) $('remStatus').textContent=ar?'التذكيرات متوقفة.':'Reminders are off.';
+}
+
+
+function weeklySnapshot(){
+  let habits=Object.values(s.habits).filter(Boolean).length;
+  let activity=s.activities.reduce((a,b)=>a+b.m,0);
+  let food=s.foods.reduce((a,b)=>a+b.k,0);
+  let waterNow=s.water;
+  $('weekStats').innerHTML=
+    `<div class="row"><span>🔥 ${ar?'الطعام المسجل':'Food logged'}</span><b>${food} kcal</b></div>
+     <div class="row"><span>💧 ${ar?'الماء اليوم':'Water today'}</span><b>${waterNow.toFixed(2)} L</b></div>
+     <div class="row"><span>🏃 ${ar?'النشاط المسجل':'Activity logged'}</span><b>${activity} min</b></div>
+     <div class="row"><span>🌱 ${ar?'العادات المكتملة':'Habits checked'}</span><b>${habits}/4</b></div>`;
+}
+
+function clearData(){if(confirm(ar?'مسح كل البيانات المحفوظة؟':'Clear all saved data?')){localStorage.removeItem('welloraV4');location.reload()}}
+function dark(){s.dark=!s.dark;document.body.classList.toggle('dark',s.dark);save()}
+function esc(x){return String(x).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function render(){document.body.classList.toggle('dark',s.dark);let total=s.foods.reduce((a,b)=>a+b.k,0),c=calc();$('todayCal').textContent=total;$('calUsed').textContent=total;$('todayWater').textContent=s.water.toFixed(2);$('wUsed').textContent=s.water.toFixed(2);$('wGoal').textContent=s.goal.toFixed(2);$('wtarget').textContent=s.water.toFixed(2)+' / '+s.goal.toFixed(2)+' L';$('waterValue').textContent=s.water.toFixed(2);$('waterGoalPage').textContent=s.goal.toFixed(2);$('goalInput').value=s.goal;let wp=Math.min(100,s.water/s.goal*100);$('wBar').style.width=wp+'%';$('wBar2').style.width=wp+'%';if(c){$('target').textContent=Math.round(c.target)+' kcal/day';$('calLeft').textContent=Math.max(0,Math.round(c.target-total))+' kcal remaining';$('calBar').style.width=Math.min(100,total/c.target*100)+'%';$('status').textContent=ar?'الملف جاهز ✓':'Profile ready ✓'}else{$('target').textContent=ar?'لم يتم تحديد الهدف':'Target not set';$('calLeft').textContent=ar?'أضيفي ملفك أولاً':'Set your profile first';$('calBar').style.width='0%';$('status').textContent=ar?'الملف غير مكتمل':'Profile not set'}$('foodTotal').textContent=total;
+$('foodTargetLine').textContent=c ? ((ar?'الاحتياج اليومي التقديري: ':'Estimated daily energy need: ')+Math.round(c.t)+' kcal') : (ar?'أضيفي ملفك لرؤية تقدير احتياجات الطاقة.':'Set your profile to see an estimated daily energy need.');
+let mealNames=['Breakfast','Lunch','Dinner','Snack','Drink'];
+$('mealSummary').innerHTML=mealNames.map(m=>{let n=s.foods.filter(f=>f.t===m),v=n.reduce((a,b)=>a+b.k,0);return `<div class="row"><span>${m}</span><b>${v} kcal</b></div>`}).join('');
+$('foodList').innerHTML=s.foods.map((f,i)=>`<div class="foodrow"><span>🥗 <b>${esc(f.n)}</b><br><small class="muted">${esc(f.p||'')} · ${f.k} kcal · ${esc(f.t)}</small></span><button class="danger" onclick="s.foods.splice(${i},1);save()">×</button></div>`).join('');$('actList').innerHTML=s.activities.map((a,i)=>`<div class="row"><span>🏃 ${esc(a.t)} · ${a.m} min</span><button class="danger" onclick="s.activities.splice(${i},1);save()">×</button></div>`).join('');$('pCal').textContent=total+' kcal';$('pWater').textContent=s.water.toFixed(2)+' L';$('pAct').textContent=s.activities.reduce((a,b)=>a+b.m,0)+' min';$('pHab').textContent=Object.values(s.habits).filter(Boolean).length+'/4';if(s.profile){
+  $('profileSummary').textContent=ar
+    ? `ملفك جاهز • ${s.profile.h} سم • ${s.profile.w} كغ`
+    : `Your profile is ready • ${s.profile.h} cm • ${s.profile.w} kg`;
+}else{
+  $('profileSummary').textContent=ar?'أضيفي ملفك لتخصيص لوحة المتابعة.':'Set up your profile to personalise your dashboard.';
+}
+weeklySnapshot();
+document.querySelectorAll('[data-h]').forEach(x=>{x.checked=!!s.habits[x.dataset.h];x.onchange=()=>{s.habits[x.dataset.h]=x.checked;save()}})
+}
+const tr={foodTotalLabel:['Today\'s food total','إجمالي طعام اليوم'],foodTargetLine:['Set your profile to see an estimated daily energy need.','أضيفي ملفك لرؤية تقدير احتياجات الطاقة اليومية.'],quickTitle:['⚡ Quick add','⚡ إضافة سريعة'],customTitle:['➕ Add food','➕ إضافة طعام'],mealSummaryTitle:['🍽️ Today\'s meals','🍽️ وجبات اليوم'],tag:['Eat. Move. Hydrate. Thrive.','كلي. تحركي. اشربي الماء. وازدهري.'],welcome:['Welcome to Wellora 👋','مرحباً بك في ويلورا 👋'],sub:['Build healthy habits, one day at a time.','ابني عادات صحية يوماً بعد يوم.'],profileBtn:['Profile','الملف الشخصي'],cal:['Calories','السعرات'],wat:['Water','الماء'],calTitle:["🔥 Today's calories",'🔥 سعرات اليوم'],waterTitle:['💧 Hydration','💧 الترطيب'],habTitle:["🌱 Today's habits",'🌱 عادات اليوم'],h1:['Have regular balanced meals','تناولي وجبات متوازنة ومنتظمة'],h2:['Include fruit or vegetables','أضيفي الفواكه أو الخضروات'],h3:['Move in a way you enjoy','تحركي بطريقة تستمتعين بها'],h4:['Make time for enough sleep','خصصي وقتاً لنوم كافٍ'],foodTitle:['🍎 Food tracker','🍎 متتبع الطعام'],foodNote:['Choose a common food or add your own calories from a food label/reliable source.','اختاري طعاماً شائعاً أو أضيفي السعرات من ملصق غذائي أو مصدر موثوق.'],nameLab:['Food / meal name','اسم الطعام / الوجبة'],portionLab:['Portion','الحصة'],kcalLab:['Calories (per portion)','السعرات (لكل حصة)'],qtyLab:['Quantity','الكمية'],addFood:['Add to today','إضافة لليوم'],foodTipTitle:['🌿 Remember','🌿 تذكري'],foodTip:['Food calories are estimates and can vary with portion size and preparation.','سعرات الطعام تقديرية وقد تختلف حسب حجم الحصة وطريقة التحضير.'],waterPage:['💧 Water tracker','💧 متتبع الماء'],waterGoalText:['Daily goal','الهدف اليومي'],goalLab:['Daily water goal (litres)','هدف الماء اليومي (لتر)'],remLab:['Reminder interval (minutes)','فاصل التذكير (بالدقائق)'],notify:['Enable notifications','تفعيل الإشعارات'],notifyNote:['Phone/browser notification support varies. You can also use your phone’s alarm/reminder app.','دعم إشعارات الهاتف/المتصفح يختلف. يمكنك أيضاً استخدام المنبه أو تطبيق التذكيرات في هاتفك.'],remTitle:['🔔 Water reminders','🔔 تذكيرات الماء'],remNote:['Set a gentle reminder interval. Keep this page open for browser-based reminders.','حددي فاصل تذكير لطيف. اتركي الصفحة مفتوحة لتعمل تذكيرات المتصفح.'],startRem:['Start reminders','تشغيل التذكيرات'],stopRem:['Stop','إيقاف'],remStatus:['Reminders are off.','التذكيرات متوقفة.'],remTipTitle:['💧 Gentle reminder','💧 تذكير لطيف'],remTip:['Sip water regularly according to your thirst, climate and activity. Your goal is a flexible guide, not a medical requirement.','اشربي الماء بانتظام حسب العطش والجو والنشاط. هدفك إرشادي ومرن وليس متطلباً طبياً.'],activityTitle:['🏃 Activity','🏃 النشاط'],activityNote:['Choose movement you enjoy. Exercise is not punishment for eating.','اختاري نشاطاً تستمتعين به. الرياضة ليست عقاباً على الطعام.'],addAct:['Log activity','تسجيل النشاط'],progressTitle:['📊 Progress','📊 التقدم'],progressText:['Your progress includes habits, hydration, meals and movement — not just weight.','تقدمك يشمل العادات والترطيب والوجبات والحركة — وليس الوزن فقط.'],weekTitle:['📅 This week\'s snapshot','📅 ملخص هذا الأسبوع'],weekNote:['A simple look at your habits — not a judgment.','نظرة بسيطة على عاداتك — وليست حكماً عليك.'],profileSummaryTitle:['✨ Your Wellora plan','✨ خطتك في ويلورا'],profileSummary:['Set up your profile to personalise your dashboard.','أضيفي ملفك لتخصيص لوحة المتابعة.'],settingsTitle:['⚙️ App settings','⚙️ إعدادات التطبيق'],darkBtn:['Toggle dark mode','تبديل الوضع الداكن'],clearBtn:['Clear saved data','مسح البيانات المحفوظة'],navRem:['🔔 Reminders','🔔 التذكيرات'],profileTitle:['👤 Your profile','👤 ملفك الشخصي'],profileNote:['These details provide an approximate estimate of daily energy needs. They are not a prescription for how much you must eat.','تقدم هذه البيانات تقديراً تقريبياً لاحتياجات الطاقة اليومية وليست وصفة لكمية يجب تناولها.'],ageLab:['Age','العمر'],sexLab:['Sex','الجنس'],heightLab:['Height (cm)','الطول (سم)'],weightLab:['Weight (kg)','الوزن (كغ)'],activityLab:['Activity','النشاط'],goalSelectLab:['Goal','الهدف'],saveProfile:['Save profile','حفظ الملف']};
+function toggleLang(){ar=!ar;document.documentElement.lang=ar?'ar':'en';document.body.dir=ar?'rtl':'ltr';$('lang').textContent=ar?'English':'العربية';for(let k in tr)$(k).textContent=tr[k][ar?1:0];document.querySelectorAll('[data-en]').forEach(x=>x.textContent=x.dataset[ar?'ar':'en']);render()}
+render();
+</script><script>
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script></body></html>
